@@ -60,21 +60,28 @@ Structure (bodies of revolution about Z, except the support wires)
   Jacket       - outer shell (vacuum jacket) with ROUNDED heads; the top
                  head is raised to the top of the neck so the support
                  wires are longer and conduct less heat
-  InnerVessel  - inner LN2 vessel with dished heads on BOTH ends; the
-                 cavity volume above the floor hits TARGET_VOLUME_L
+  InnerVessel  - inner LN2 vessel with a dished bottom and a RAISED dished
+                 top head that follows the jacket's top head GAP_TOP below
+                 it, reclaiming the former vacuum pocket as vessel volume.
+                 A central riser (well) and a smooth collar just outside
+                 the corrugated neck carry that raised roof down to the
+                 bottom of the corrugation. A low annular LN2 cup (floor +
+                 lip) hangs at the neck level between the wide vessel wall
+                 (wall B) and the cup lip (wall C), so LN2 sits right next
+                 to the neck; its lip stops short of the roof, leaving a
+                 gap that lets the cup communicate with the neck channel
   Floor        - flat internal floor sheet (with a central support pad)
                  standing on the dished bottom so boxes stand still
   SupportWires - 4 long diagonal rods in the vacuum, each from the BOTTOM
                  of the inner vessel's side wall up to the TOP of the
                  outer jacket's side wall, spanning the full vacuum height
-  NeckOuter    - outer neck tube + top flange with a profile-matched seat
-  NeckCorrug   - corrugated (accordion) inner neck tube
+  NeckCorrug   - corrugated (accordion) inner neck tube, still full length
   Cork         - long tapered stopper with a sealed vacuum cavity in the
                  plug (rounded cavity heads; flat solid top lid disk +
                  hand-sized bent-tube bracket handle)
 
-The space between the jacket and the inner vessel / between the two neck
-tubes is the vacuum (+ insulation) space.
+The space between the jacket and the inner vessel / between the corrugated
+neck and its smooth collar is the vacuum (+ insulation) space.
 
 Set SECTION_VIEW = True to cut away the front (y<0) half, so the FreeCAD
 FRONT view (camera at -Y) shows the internals: the section plane is y = 0.
@@ -93,7 +100,7 @@ TARGET_VOLUME_L = 240.0      # nominal LN2 capacity of the inner vessel
 # ---- inner vessel (the WIDTH driver) ---------------------------------------
 # VES_R_IN sets the overall width: the jacket and skirt follow it. A wider
 # vessel is automatically shorter because the volume is fixed.
-VES_R_IN = 360.0             # inner radius of the LN2 vessel  (D = 600)
+VES_R_IN = 400.0             # inner radius of the LN2 vessel  (D = 800)
 VES_T = 2.0                  # wall thickness of the inner vessel
 VES_HEAD_D = 100.0           # depth of the dished heads (inner side)
 
@@ -104,8 +111,13 @@ FLOOR_PAD_R = 40.0           # radius of the central pad that carries the
 
 # ---- outer jacket ----------------------------------------------------------
 JAC_T = 2.5                  # jacket wall thickness
-JAC_HEAD_D = 110.0           # depth of the dished heads (inner side)
-RADIAL_GAP = 65.5            # vacuum gap, jacket cavity <-> vessel (side)
+JAC_HEAD_D = 110.0           # depth of the BOTTOM dished head (inner side)
+JAC_TOP_HEAD_D = 150.0       # depth of the TOP shoulder head (inner side).
+# A deeper top head makes the shoulder steeper, which lowers the bending
+# strain from the external atmospheric pressure. It also lowers the top of
+# the side wall (and therefore shortens the support wires), so it is a
+# deliberate trade-off between vacuum strength and wire length.
+RADIAL_GAP = 55.0            # vacuum gap, jacket cavity <-> vessel (side)
 GAP_BOTTOM = 45.0            # vacuum gap between the BOTTOM HEAD APEXES
 # of the jacket cavity and the vessel
 GAP_TOP = 60.0               # vacuum gap, jacket cavity <-> vessel (top)
@@ -117,22 +129,41 @@ SKIRT_T = 6.0                # wall thickness of the skirt ring
 
 # ---- support wires ----------------------------------------------------------
 WIRE_R = 4.0                 # radius of the thin vessel support wires
+WIRE_SKEW_DEG = 60         # tangential skew of the horizontal support wires
+WIRE_BOTTOM_INNER_R = 80.0   # inner attachment radius of the bottom wire set
 
 # ---- neck ------------------------------------------------------------------
 NECK_LENGTH = 520.0          # from the top of the inner vessel to the flange
 # (a real ХБ-200 has ~ 250-300 -> "longer neck")
 NECK_BORE_R = 150.0          # smallest radius of the bore (D = 300)
-NECK_GAP = 40.0              # vacuum gap between the corrugated tube and the
-# outer neck tube (keeps the two neck walls apart)
+NECK_GAP = 32.0              # vacuum gap between the corrugated neck and its
+# smooth collar (keeps the two vertical neck walls apart)
 NECK_OUT_T = 2.0             # wall of the outer neck tube
+NECK_RING_H = 20.0           # how far the support rings protrude beyond the
+# inner vessel's top ceiling / bottom head (kept short to save space)
 FLANGE_OVERHANG = 13.0       # flange overhang beyond the outer tube wall
 FLANGE_T = 8.0               # thickness of the top flange
 NECK_JOINT_MARGIN = 2.0      # clearance above heads / construction-cut margin
 
+# ---- neck-level LN2 cup inside the inner vessel ----------------------------
+# A low annular receptacle hangs inside the vessel at the height of the bottom
+# of the corrugated neck. Its inner wall is the smooth collar itself (the
+# external straight wall of the neck), so the cup is as voluminous as possible.
+# Its floor runs from the collar outward to the wide vessel wall (wall B) and
+# is HORIZONTAL (the simpler single floor). The cup is open at the top to the
+# vessel interior. Two rectangular tunnels cut through the cup floor on
+# opposite sides of the neck, connecting the main vessel volume below to the
+# cup above so LN2 and objects can pass between them.
+NECK_CUP_SLANT = 0.0         # the cup floor is horizontal (no slant)
+NECK_TUNNEL_W = 80.0         # circumferential width of the rectangular tunnels
+NECK_TUNNEL_D = 40.0         # radial depth of the rectangular tunnels
+NECK_TUNNEL_TOP_GAP = 80.0   # gap between the tunnel top and the inner ceiling
+NECK_TUNNEL_WALL = 3.0       # wall thickness of the tunnel walls
+
 # ---- corrugated (accordion) inner neck tube --------------------------------
 RIB_AMPL = 65.0               # radial protrusion of the rings (longer heat path)
 RIB_VERT_HEIGHT = 0.1         # height of vertical ring segments (mm)
-RIB_TRANSITION_R = 20.0        # bend radius between horizontal and vertical rings (mm)
+RIB_TRANSITION_R = 10.0        # bend radius between horizontal and vertical rings (mm)
 RIB_WALL = VES_T             # wall thickness; draft default follows vessel
 RIB_ANGLE = 55.0             # legacy parameter, kept for backwards compatibility
 
@@ -154,8 +185,27 @@ CORK_WALL = 3.0              # wall thickness of the vacuum-insulated plug
 CORK_ROUND_D = 30.0           # rounding (dishing) depth of the cork top and
 # bottom and of the vacuum cavity heads
 
+# ---- LN2 charging pipe (a separate tool inserted through the neck) ----------
+# The pipe is a bent tube: a funnel, a vertical drop, a horizontal run to the
+# LN2-charging tunnel, a vertical rise through the tunnel, a short horizontal
+# turn to the right, and a downward hook that directs the LN2 into the cup.
+# All segment lengths are direct parameters. The pipe is shown in its inserted
+# position: the bottom horizontal run sits just below the neck bottom and the
+# hook reaches the tunnel top.
+CHARGE_PIPE_R = 10.0          # radius of the charging pipe
+CHARGE_FUNNEL_R = 60.0       # top radius of the funnel
+CHARGE_FUNNEL_H = 80.0       # height of the funnel
+CHARGE_DROP_LEN = 1000.0      # length of the first vertical segment (funnel to
+# the bottom horizontal run)
+CHARGE_SIDE_LEN = 259.0      # horizontal run from the axis to the tunnel
+# (must be < the neck bore diameter and land inside the tunnel)
+CHARGE_RISE_LEN = 485.7      # length of the vertical rise through the tunnel
+CHARGE_RIGHT_LEN = 60.0      # horizontal turn to the right (must be < the
+# tunnel width and > half of it so the hook clears the tunnel opening)
+CHARGE_HOOK_LEN = 30.0       # downward hook length
+
 # ---- misc ------------------------------------------------------------------
-SECTION_VIEW = True          # cut away the FRONT (y<0) half so the Front
+SECTION_VIEW = False          # cut away the FRONT (y<0) half so the Front
 # view shows the internals
 EXPORT_STEP = ""             # e.g. r"C:\temp\dewar.step" ; "" = do not export
 
@@ -308,12 +358,19 @@ for parameter in (
         "FLOOR_T", "FLOOR_PAD_R",
         "JAC_T", "JAC_HEAD_D", "RADIAL_GAP", "GAP_BOTTOM", "GAP_TOP",
         "SKIRT_H", "SKIRT_INSET", "SKIRT_T", "NECK_LENGTH", "NECK_BORE_R",
-        "NECK_GAP", "NECK_OUT_T", "FLANGE_OVERHANG", "FLANGE_T",
+        "NECK_GAP", "NECK_OUT_T", "NECK_RING_H",
+        "FLANGE_OVERHANG", "FLANGE_T",
+        "JAC_TOP_HEAD_D",
+        "NECK_TUNNEL_W", "NECK_TUNNEL_D", "NECK_TUNNEL_TOP_GAP",
         "NECK_JOINT_MARGIN", "RIB_AMPL", "RIB_VERT_HEIGHT", "RIB_TRANSITION_R",
         "RIB_ANGLE", "RIB_WALL", "CORK_LEN",
         "CORK_CLEARANCE", "CORK_TAPER", "CORK_TIP_CLEARANCE", "CORK_HEAD_H",
         "CORK_HANDLE_R", "CORK_HANDLE_SPAN", "CORK_HANDLE_H",
-        "CORK_HANDLE_BEND_R", "WIRE_R", "CORK_WALL", "CORK_ROUND_D"):
+        "CORK_HANDLE_BEND_R", "WIRE_R", "WIRE_SKEW_DEG",
+        "WIRE_BOTTOM_INNER_R", "CORK_WALL", "CORK_ROUND_D",
+        "CHARGE_PIPE_R", "CHARGE_FUNNEL_R", "CHARGE_FUNNEL_H",
+        "CHARGE_DROP_LEN", "CHARGE_SIDE_LEN", "CHARGE_RISE_LEN",
+        "CHARGE_RIGHT_LEN", "CHARGE_HOOK_LEN"):
     require(math.isfinite(globals()[parameter]) and globals()[parameter] > 0.0,
             "%s must be finite and greater than zero" % parameter)
 require(math.isfinite(CORK_LIFT) and CORK_LIFT >= 0.0,
@@ -360,12 +417,15 @@ JAC_R_OUT = VES_R_IN + VES_T + RADIAL_GAP + JAC_T
 SKIRT_R = JAC_R_OUT - SKIRT_INSET
 require(JAC_HEAD_D <= JAC_R_OUT - JAC_T,
         "JAC_HEAD_D must not exceed the jacket cavity radius")
+require(JAC_TOP_HEAD_D <= JAC_R_OUT - JAC_T,
+        "JAC_TOP_HEAD_D must not exceed the jacket cavity radius")
 require(0.0 < SKIRT_T < SKIRT_R < JAC_R_OUT,
         "The skirt requires SKIRT_T < SKIRT_R < JAC_R_OUT")
 
 # ---- vertical layout (Z) ---------------------------------------------------
 z_jb = SKIRT_H                                  # jacket outer bottom apex
-jac_d_out = JAC_HEAD_D + JAC_T                  # outer head depth
+jac_d_out = JAC_HEAD_D + JAC_T                  # outer BOTTOM head depth
+jac_top_d_out = JAC_TOP_HEAD_D + JAC_T          # outer TOP shoulder depth
 z_jac_cav_bot = z_jb + JAC_T                    # jacket cavity bottom apex
 
 jac_r_in = JAC_R_OUT - JAC_T
@@ -377,27 +437,35 @@ ves_d_out = VES_HEAD_D + VES_T
 # clearance automatically.
 z_vb = z_jac_cav_bot + GAP_BOTTOM               # vessel outer bottom apex
 z_v0 = z_vb + ves_d_out                 # vessel cylinder bottom junction
-z_v1 = z_v0 + ves_cyl_h                 # vessel cylinder top junction
-z_va = z_v1 + ves_d_out                         # vessel outer top apex
 
-# The jacket's top shoulder is ROUNDED (dished) but raised all the way to
-# the top of the neck: its apex sits just under the flange (z_nt - FLANGE_T).
-# The side wall therefore reaches much higher than before, so the support
-# wires are longer and conduct less heat, while the rounded head still
-# resists the external atmospheric pressure.
-z_ja = z_va + NECK_LENGTH                       # jacket cavity top apex (top of corrugation)
+# The corrugated neck keeps its full length: it runs from the original body
+# junction all the way to the jacket's cavity apex.
+z_corr_bot = z_v0 + ves_cyl_h                   # bottom of the corrugated neck
+z_ja = z_corr_bot + ves_d_out + NECK_LENGTH     # jacket cavity top apex
+z_nt = z_ja                                     # top of the neck / corrugation
+
+# ---- raised inner-vessel top ------------------------------------------------
+# The old dished roof sat NECK_LENGTH below the jacket's top head, leaving a
+# large unused vacuum pocket. The inner vessel's top head is now raised so it
+# follows the jacket's top head GAP_TOP below it, reclaiming that pocket as
+# usable vessel volume. The neck is still long: a central riser (well) carries
+# the corrugation down to the original body junction.
+z_va = z_ja - GAP_TOP                           # vessel outer top apex (raised)
+z_v1 = z_va - ves_d_out                         # vessel cylinder top junction
+
+# The jacket's top shoulder is ROUNDED (dished) and raised to the top of the
+# neck: its side wall reaches much higher, so the support wires are longer and
+# conduct less heat.
 z_j0 = z_jb + jac_d_out                         # jacket cylinder bottom junction
-z_j1 = z_ja - JAC_HEAD_D                        # jacket cylinder top junction
+z_j1 = z_ja - JAC_TOP_HEAD_D                    # jacket cylinder top junction
 z_jat = z_ja + JAC_T                            # jacket outer top apex
-
-z_nt = z_va + NECK_LENGTH                       # top of neck flange
 
 # ---- rounded corrugated neck: fitted pitch and smooth profile -------------
 # Start the construction profile at the head's cylinder junction, safely
 # inside the vessel cavity. The curved cavity trims away all hidden rings;
 # the finished bellows has smooth horizontal and vertical rings connected by
 # transition fillets without sharp corners.
-z_c0 = z_v1
+z_c0 = z_corr_bot
 z_c1 = z_nt
 c_len = z_c1 - z_c0
 
@@ -428,6 +496,9 @@ CORK_R_BOT = CORK_R_TOP - CORK_TAPER
 CORK_HEAD_R = NECK_CORRUG_OUT_R + 20.0
 require(NECK_CORRUG_OUT_R < VES_R_IN,
         "The corrugated neck opening must be smaller than VES_R_IN")
+require(NECK_OUT_R_IN - VES_T > NECK_CORRUG_OUT_R,
+        "NECK_GAP leaves no vacuum gap between the corrugation "
+        "and its smooth collar")
 require(NECK_OUT_R_OUT < jac_r_in,
         "The outer neck opening must be smaller than the jacket cavity radius")
 require(CORK_R_BOT > 2.0,
@@ -439,25 +510,164 @@ require(CORK_HEAD_R - 5.0 > CORK_HANDLE_SPAN + CORK_HANDLE_R,
 # There is no separate outer neck tube or flange any more: the inner
 # corrugated neck passes directly through the raised top head.
 z_start = z_j1
-z_cork_limit = (z_va - cap_height(ves_r_out, ves_d_out, NECK_BORE_R)
-                + NECK_JOINT_MARGIN + CORK_TIP_CLEARANCE)
+z_cork_limit = (z_corr_bot + NECK_JOINT_MARGIN + CORK_TIP_CLEARANCE)
 cork_len = min(CORK_LEN, z_nt - z_cork_limit)
 require(cork_len > 0.0,
         "CORK_TIP_CLEARANCE leaves no room for the cork in this neck")
 
 # ---- inner vessel (shell) --------------------------------------------------
+# Tall capsule whose top head is raised to just below the jacket's top head.
 ves_outer = capsule(ves_r_out, z_v0, z_v1, ves_d_out, ves_d_out)
 ves_cavity = capsule(VES_R_IN, z_v0, z_v1, VES_HEAD_D, VES_HEAD_D)
 ves_shell = ves_outer.cut(ves_cavity)
-# The opening is cut below using the ACTUAL corrugated envelope, not a
+
+# A central riser (well) through the raised top head reaches down to the
+# bottom of the corrugated neck. The smooth collar wall just outside the
+# corrugation joins that bottom to the raised roof; its interior is the
+# vacuum gap around the neck.
+r_collar = NECK_OUT_R_IN                              # smooth wall (vacuum side)
+z_collar_top = z_va - cap_height(ves_r_out, ves_d_out, r_collar)
+# The inner ceiling is the cavity's top head inner surface at the collar
+# radius. The tunnel top is placed NECK_TUNNEL_TOP_GAP below it, so the gap
+# between the tunnel's top opening and the inner ceiling is adjustable.
+z_inner_ceiling = (z_v1 + VES_HEAD_D
+                   - cap_height(VES_R_IN, VES_HEAD_D, r_collar))
+z_tunnel_top = z_inner_ceiling - NECK_TUNNEL_TOP_GAP
+NECK_TUNNEL_H = z_tunnel_top - z_corr_bot
+require(NECK_TUNNEL_H > 0.0,
+        "NECK_TUNNEL_TOP_GAP leaves no room for the tunnel below the ceiling")
+# A ring at the top of the smooth collar protrudes above the inner vessel's
+# sloping rounded ceiling. The top support wires attach to this ring, so they
+# stay above the ceiling (and are not split by the cavity) while still being
+# long. The ring protrudes NECK_RING_H above the inner ceiling and must stay
+# below the jacket's top cavity head so it never shorts the vacuum.
+z_jac_cav_collar = z_ja - cap_height(jac_r_in, JAC_TOP_HEAD_D, r_collar)
+z_ring_top = z_inner_ceiling + NECK_RING_H
+require(z_ring_top < z_jac_cav_collar,
+        "NECK_RING_H makes the ring touch the jacket cavity")
+riser_well = cylinder(r_collar, z_corr_bot, z_va + ves_d_out + 5.0)
+ves_shell = ves_shell.cut(riser_well)
+collar = polygon_solid([
+    (r_collar - VES_T, z_corr_bot), (r_collar, z_corr_bot),
+    (r_collar, z_collar_top), (r_collar - VES_T, z_collar_top)])
+ves_shell = ves_shell.fuse(collar).removeSplitter()
+
+# ---- neck-level LN2 cup (annular receptacle around the neck) ----------------
+# The cup's inner wall IS the smooth collar (the external straight wall of the
+# neck), so there is no separate lip and no wasted vacuum gap. The floor is a
+# single HORIZONTAL ring from the corrugated neck's outer wall all the way out
+# to the wide vessel wall. It seals the bottom of the smooth collar and forms
+# the bottom of the LN2 cup. The cup is open at the top to the vessel interior.
+# Two rectangular tunnels cut through the floor on opposite sides of the neck,
+# connecting the main vessel volume below to the cup above.
+z_cup_floor = z_corr_bot
+cup_floor = polygon_solid([
+    (NECK_CORRUG_OUT_R, z_cup_floor),
+    (VES_R_IN + VES_T, z_cup_floor),
+    (VES_R_IN + VES_T, z_cup_floor - VES_T),
+    (NECK_CORRUG_OUT_R, z_cup_floor - VES_T)])
+# Two rectangular tunnels through the cup floor, on opposite sides of the neck.
+# Each tunnel is a vertical rectangular passage with walls. The inner wall is
+# the smooth collar itself. The outer and side walls are solid material fused
+# to the cup floor. The tunnel is open at the bottom (through the floor) and
+# open at the top (into the cup), so vapour can pass but liquid cannot pour
+# down quickly. The walls overlap the collar and the floor slightly to avoid
+# coincident faces in the boolean operations.
+# The cup floor is horizontal, so its underside is flat. The tunnel void starts
+# 1 mm below the floor's underside so it pierces the floor, while the tunnel
+# walls stop flush with the floor's underside (they do not protrude below it).
+z_tunnel_bottom = z_corr_bot - VES_T - 1.0
+tunnel_voids = []
+tunnel_walls = []
+for phi in (0.0, 180.0):
+    # Tunnel void: the empty passage. It extends below the floor so the
+    # tunnel is open at the bottom, and above the material so the tunnel is
+    # open at the top.
+    # The void starts 1 mm below the wall block so its bottom face never
+    # coincides with the wall block's bottom face (which would leave a thin
+    # membrane and close the floor hole).
+    void = Part.makeBox(
+        NECK_TUNNEL_D, NECK_TUNNEL_W,
+        NECK_TUNNEL_H + VES_T + 1.0 + (z_corr_bot - VES_T - 0.5 - z_tunnel_bottom) + 1.0,
+        VEC(r_collar, -NECK_TUNNEL_W / 2.0, z_tunnel_bottom - 1.0))
+    void.rotate(VEC(0.0, 0.0, 0.0), VEC(0.0, 0.0, 1.0), phi)
+    tunnel_voids.append(void)
+    # Tunnel material: the solid block around the void. Its bottom sits flush
+    # with the floor's underside, so it connects tightly to the floor without
+    # protruding below it. Its inner edge is the collar itself (no overlap with
+    # the riser well).
+    z_wall_bot = z_corr_bot - VES_T
+    material = Part.makeBox(
+        NECK_TUNNEL_D + NECK_TUNNEL_WALL + 0.5,
+        NECK_TUNNEL_W + 2.0 * NECK_TUNNEL_WALL,
+        NECK_TUNNEL_H + VES_T + (z_corr_bot - VES_T - z_wall_bot),
+        VEC(r_collar, -NECK_TUNNEL_W / 2.0 - NECK_TUNNEL_WALL,
+            z_wall_bot))
+    material.rotate(VEC(0.0, 0.0, 0.0), VEC(0.0, 0.0, 1.0), phi)
+    walls = material.cut(void)
+    tunnel_walls.append(walls)
+
+cup = cup_floor
+for void in tunnel_voids:
+    cup = cup.cut(void)
+for walls in tunnel_walls:
+    cup = cup.fuse(walls)
+cup = cup.removeSplitter()
+ves_shell = ves_shell.fuse(cup).removeSplitter()
+
+# Clip the collar and cup (built a little taller on purpose) to the domed roof.
+# The tunnel walls are already inside the vessel envelope, so the common step
+# only trims the collar and cup to the domed roof.
+ves_shell = ves_shell.common(ves_outer).removeSplitter()
+# Ring at the top of the smooth collar, protruding above the inner vessel's
+# rounded ceiling so the top support wires can attach to it without being
+# split by the cavity. It is added AFTER the common(ves_outer) clip because
+# it deliberately rises above the vessel's outer top head. Its outer radius
+# is 0.5 mm larger than the collar so it overlaps the vessel shell below the
+# dome (no coincident faces) and its inner radius matches the collar.
+ring = polygon_solid([
+    (r_collar - VES_T, z_collar_top - 2.0),
+    (r_collar + 0.5, z_collar_top - 2.0),
+    (r_collar + 0.5, z_ring_top),
+    (r_collar - VES_T, z_ring_top)])
+ves_shell = ves_shell.fuse(ring).removeSplitter()
+# Bottom ring: protrudes downward from the inner vessel's bottom head so the
+# bottom support wires can attach to it. It is added after the common(ves_outer)
+# clip because it deliberately hangs below the vessel's outer bottom head.
+r_bot_ring_in = WIRE_BOTTOM_INNER_R - VES_T
+r_bot_ring_out = WIRE_BOTTOM_INNER_R + 0.5
+z_inner_bot = z_vb + cap_height(ves_r_out, ves_d_out, WIRE_BOTTOM_INNER_R)
+z_bot_ring_bot = z_inner_bot - NECK_RING_H
+z_bot_ring_top = z_inner_bot + 1.0
+bot_ring = polygon_solid([
+    (r_bot_ring_in, z_bot_ring_bot),
+    (r_bot_ring_out, z_bot_ring_bot),
+    (r_bot_ring_out, z_bot_ring_top),
+    (r_bot_ring_in, z_bot_ring_top)])
+ves_shell = ves_shell.fuse(bot_ring).removeSplitter()
+# Actual wetted cavity: the full capsule minus the central riser well and the
+# cup solids that now occupy part of that cavity. The tunnels are voids in the
+# cup floor, so they remain part of the wetted volume.
+step1 = ves_cavity.cut(riser_well)
+# The cup overlaps the riser well near the collar, so subtract only the part
+# of the cup that actually lies inside the remaining cavity.
+ves_cavity_actual = step1.cut(cup.common(step1)).removeSplitter()
+# Boolean subtraction of the cup from the cavity is numerically fragile here
+# (the cup overlaps the riser well and the slanted floor), so report the
+# wetted volume analytically instead: cavity minus riser well minus cup, plus
+# the small part of the cup floor that lies inside the riser well.
+cup_overlap_riser = math.pi * (r_collar ** 2 - NECK_CORRUG_OUT_R ** 2) * VES_T
+ves_cavity_actual_volume = (ves_cavity.Volume - riser_well.Volume
+                            - cup.Volume + cup_overlap_riser)
+# The neck opening is cut below using the ACTUAL corrugated envelope, not a
 # constant-radius cylinder that would leave gaps beside the sloping rings.
 
 # ---- outer jacket (shell) --------------------------------------------------
 # Both heads are ROUNDED (dished). The top head is raised to the very top
-# of the corrugation, so the side wall is much taller and the support wires
-# are longer, while the rounded shape still resists the vacuum load.
-jac_outer = capsule(JAC_R_OUT, z_j0, z_j1, jac_d_out, jac_d_out)
-jac_cavity = capsule(jac_r_in, z_j0, z_j1, JAC_HEAD_D, JAC_HEAD_D)
+# of the corrugation and is deeper than the bottom head, so the shoulder is
+# steeper and better resists the vacuum load.
+jac_outer = capsule(JAC_R_OUT, z_j0, z_j1, jac_d_out, jac_top_d_out)
+jac_cavity = capsule(jac_r_in, z_j0, z_j1, JAC_HEAD_D, JAC_TOP_HEAD_D)
 jac_shell = jac_outer.cut(jac_cavity)
 # The inner corrugated neck passes directly through the raised top head;
 # the hole is cut later with the neck's own outer envelope (neck_envelope).
@@ -531,6 +741,54 @@ for k in range(WIRE_COUNT):
         end_zone(jac_r_in * c, jac_r_in * s,
                  z_wire_end - 5.0, z_wire_end + 5.0)))
     wires.append(rod.removeSplitter())
+
+# ---- additional horizontal support wires (top and bottom sets) --------------
+# Top set: from the very top of the jacket's outer side wall to the very top
+# of the smooth neck. Bottom set: from the very bottom of the jacket's outer
+# side wall to the bottom of the inner vessel's rounded floor, slightly away
+# from the centre. Each wire is skewed tangentially to maximise its length.
+# For each outer attachment point there are TWO wires, skewed in opposite
+# directions, so the pair shares the outer point but has two different inner
+# points. This keeps the soft ropes from unwinding/straightening.
+for k in range(WIRE_COUNT):
+    phi = math.radians(90.0 * k)
+    c, s = math.cos(phi), math.sin(phi)
+    for skew in (WIRE_SKEW_DEG, -WIRE_SKEW_DEG):
+        phi_in = phi + math.radians(skew)
+        ci, si = math.cos(phi_in), math.sin(phi_in)
+
+        # Top set: from the very top of the jacket's outer side wall to the
+        # top of the ring that protrudes above the inner vessel's rounded
+        # ceiling. The ring keeps the wire above the ceiling, so the cavity
+        # never splits it, while the wire stays long.
+        p0 = VEC((JAC_R_OUT - 0.5 * JAC_T) * c,
+                 (JAC_R_OUT - 0.5 * JAC_T) * s, z_j1)
+        p1 = VEC((r_collar - 0.5 * VES_T) * ci,
+                 (r_collar - 0.5 * VES_T) * si, z_ring_top - WIRE_R)
+        axis = p1.sub(p0)
+        rod = Part.makeCylinder(WIRE_R, axis.Length, p0, axis.normalize())
+        rod = rod.cut(ves_cavity)
+        rod = rod.cut(trim_lo)
+        rod = rod.cut(trim_out)
+        rod = rod.cut(jac_cavity.common(
+            end_zone(jac_r_in * c, jac_r_in * s, z_j1 - 5.0, z_j1 + 5.0)))
+        wires.append(rod.removeSplitter())
+
+        # Bottom set: from the very bottom of the jacket's outer side wall to
+        # the bottom ring that hangs below the inner vessel's bottom head.
+        p0 = VEC((JAC_R_OUT - 0.5 * JAC_T) * c,
+                 (JAC_R_OUT - 0.5 * JAC_T) * s, z_j0)
+        p1 = VEC(WIRE_BOTTOM_INNER_R * ci, WIRE_BOTTOM_INNER_R * si,
+                 z_bot_ring_bot + WIRE_R)
+        axis = p1.sub(p0)
+        rod = Part.makeCylinder(WIRE_R, axis.Length, p0, axis.normalize())
+        # The bottom wire lives in the vacuum gap below the vessel's bottom
+        # head. Do not cut it with ves_cavity (it would split the wire into
+        # two solids) and do not trim it with trim_lo.
+        rod = rod.cut(trim_out)
+        rod = rod.cut(jac_cavity.common(
+            end_zone(jac_r_in * c, jac_r_in * s, z_j0 - 5.0, z_j0 + 5.0)))
+        wires.append(rod.removeSplitter())
 
 # ---- internal floor (flat sheet standing on the dished bottom) --------------
 # A flat disk the full cavity radius, welded to the vessel wall at the
@@ -647,9 +905,9 @@ rev_outer = [e.reversed() for e in reversed(outer_edges)]
 corrug_wire = Part.Wire(inner_edges + [top_edge] + rev_outer + [bot_edge])
 neck_corrug = revolve_profile(corrug_wire)
 
-# Trim lower portion flush to curved inner head
-neck_corrug = neck_corrug.cut(
-    dome_region(VES_R_IN, z_v1, VES_HEAD_D)).removeSplitter()
+# The corrugation now starts at the bottom of the central riser, so there is
+# no vessel dome to trim it against; its lower end simply sits inside the
+# riser well.
 
 # Envelope solid to cut matching seats in the vessel head and the jacket's
 # raised top head (the inner neck passes directly through the shoulder).
@@ -662,14 +920,28 @@ env_bot = Part.makeLine(V(0.0, z_c0), outer_edges[0].Vertexes[0].Point)
 env_wire = Part.Wire(outer_edges + [env_top, env_axis, env_bot])
 neck_envelope = revolve_profile(env_wire)
 ves_shell = ves_shell.cut(neck_envelope).removeSplitter()
+# Weld bead that overlaps both the corrugation wall and the vessel's seal ring,
+# so the fuse below really produces one connected solid (not just edge contact).
+weld_bead = polygon_solid([
+    (NECK_CORRUG_OUT_R - 3.0, z_corr_bot - 3.0),
+    (NECK_CORRUG_OUT_R + 3.0, z_corr_bot - 3.0),
+    (NECK_CORRUG_OUT_R + 3.0, z_corr_bot + 3.0),
+    (NECK_CORRUG_OUT_R - 3.0, z_corr_bot + 3.0)])
+ves_shell = ves_shell.fuse(weld_bead).removeSplitter()
 # Cut the jacket's raised top head with the same envelope, so the inner
 # corrugated neck passes through it with an exactly matching surface.
+# The boolean can leave a tiny detached cap above the hole; keep only the
+# main jacket solid.
 jac_shell = jac_shell.cut(neck_envelope).removeSplitter()
+if len(jac_shell.Solids) > 1:
+    jac_shell = max(jac_shell.Solids, key=lambda s: s.Volume)
 # The corrugated neck's top is left at z_nt, so it runs a little way into
 # the jacket's raised top head. That overlap is the direct weld to the
 # sloped shoulder. Trim anything that pokes out ABOVE the shoulder's outer
 # surface, so the corrugation never protrudes past the top of the jacket.
 neck_corrug = neck_corrug.common(jac_outer).removeSplitter()
+if len(neck_corrug.Solids) > 1:
+    neck_corrug = max(neck_corrug.Solids, key=lambda s: s.Volume)
 n_rib_visible = sum(1 for i in range(n_rib)
                     if z_c0 + (i + 1) * pitch > neck_corrug.BoundBox.ZMin)
 
@@ -754,6 +1026,56 @@ handle = handle_path.makePipeShell([handle_profile], True, False)
 # the 0/180 deg support wires.
 cork = cork.fuse(handle).removeSplitter()
 
+# ---- LN2 charging pipe (separate tool, inserted through the neck) ----------
+# The pipe is built as a chain of straight cylinders with spheres at the
+# 90-degree joints, plus a funnel cone at the top. It is a separate part (not
+# fused to the dewar) so it can be shown inserted or removed.
+# The pipe is shown in its inserted position: the bottom horizontal run sits
+# just below the neck bottom (the cup floor), and the hook reaches the tunnel
+# top. During insertion the pipe is lowered until the bottom run reaches the
+# floor, which puts the hook ~66 mm inside the tunnel.
+z_charge_bottom = z_corr_bot - VES_T - CHARGE_PIPE_R - 1.0
+z_charge_funnel_bot = z_charge_bottom + CHARGE_DROP_LEN
+z_charge_turn = z_charge_bottom + CHARGE_RISE_LEN
+require(CHARGE_SIDE_LEN < 2.0 * NECK_BORE_R,
+        "CHARGE_SIDE_LEN must be smaller than the neck bore diameter")
+require(r_collar < CHARGE_SIDE_LEN < r_collar + NECK_TUNNEL_D,
+        "CHARGE_SIDE_LEN must land inside the LN2-charging tunnel")
+require(NECK_TUNNEL_W / 2.0 < CHARGE_RIGHT_LEN < NECK_TUNNEL_W,
+        "CHARGE_RIGHT_LEN must be less than the tunnel width and clear the "
+        "tunnel opening")
+require(CHARGE_PIPE_R < NECK_TUNNEL_D / 2.0,
+        "CHARGE_PIPE_R must fit inside the tunnel's radial depth")
+require(CHARGE_FUNNEL_R > CHARGE_PIPE_R,
+        "CHARGE_FUNNEL_R must be larger than CHARGE_PIPE_R")
+require(z_charge_funnel_bot > z_nt,
+        "CHARGE_DROP_LEN leaves the funnel below the dewar opening")
+require(z_charge_turn > z_tunnel_top,
+        "CHARGE_RISE_LEN leaves the turn below the tunnel top")
+require(z_charge_turn - CHARGE_HOOK_LEN > z_cup_floor,
+        "CHARGE_HOOK_LEN leaves the hook below the cup floor")
+# Path points: the tunnel at phi = 180 deg (-X) is used, so the "right" turn
+# goes to +Y (the back half, which stays visible in SECTION_VIEW).
+charge_pts = [
+    VEC(0.0, 0.0, z_charge_funnel_bot + 2.0),   # inside the funnel
+    VEC(0.0, 0.0, z_charge_bottom),             # bottom horizontal run
+    VEC(-CHARGE_SIDE_LEN, 0.0, z_charge_bottom),  # tunnel bottom
+    VEC(-CHARGE_SIDE_LEN, 0.0, z_charge_turn),  # tunnel top
+    VEC(-CHARGE_SIDE_LEN, CHARGE_RIGHT_LEN, z_charge_turn),  # turn right
+    VEC(-CHARGE_SIDE_LEN, CHARGE_RIGHT_LEN,
+        z_charge_turn - CHARGE_HOOK_LEN),       # hook tip
+]
+charge_pipe = None
+for a, b in zip(charge_pts[:-1], charge_pts[1:]):
+    axis = b.sub(a)
+    seg = Part.makeCylinder(CHARGE_PIPE_R, axis.Length, a, axis.normalize())
+    charge_pipe = seg if charge_pipe is None else charge_pipe.fuse(seg)
+for joint in charge_pts[1:-1]:
+    charge_pipe = charge_pipe.fuse(Part.makeSphere(CHARGE_PIPE_R, joint))
+funnel = Part.makeCone(CHARGE_PIPE_R, CHARGE_FUNNEL_R, CHARGE_FUNNEL_H,
+                       VEC(0.0, 0.0, z_charge_funnel_bot), VEC(0.0, 0.0, 1.0))
+charge_pipe = charge_pipe.fuse(funnel).removeSplitter()
+
 # ============================================================================
 #                              DOCUMENT
 # ============================================================================
@@ -764,6 +1086,7 @@ parts = [
     ("Floor", floor_part, (0.65, 0.45, 0.30)),
     ("NeckCorrug", neck_corrug, (0.90, 0.60, 0.25)),
     ("Cork", cork, (0.78, 0.60, 0.38)),
+    ("ChargePipe", charge_pipe, (0.20, 0.70, 0.85)),
 ]
 parts += [("Wire%d" % (i + 1), w, (0.45, 0.45, 0.48))
           for i, w in enumerate(wires)]
@@ -851,7 +1174,7 @@ if EXPORT_STEP:
 # ============================================================================
 #                              REPORT
 # ============================================================================
-neck_bore_vol = math.pi * NECK_BORE_R ** 2 * (z_nt - (z_v1 + VES_HEAD_D)) / 1.0e6
+neck_bore_vol = math.pi * NECK_BORE_R ** 2 * (z_nt - z_corr_bot) / 1.0e6
 App.Console.PrintMessage(
     "\n=== Dewar (ХБ-200 style, long neck, corrugated inner neck) ===\n"
     "Usable volume above floor : %.1f L (cavity %.1f L, + ~%.1f L in the neck)\n"
@@ -866,8 +1189,8 @@ App.Console.PrintMessage(
     "Cork plug length          : %.1f mm (requested maximum %.1f mm)\n"
     "Cork vacuum cavity        : wall %.1f mm, dished heads %.1f mm deep\n"
     "                            (flat solid top lid + bracket handle)\n"
-    % ((ves_cavity.Volume - floor_part.Volume) / 1.0e6,
-       ves_cavity.Volume / 1.0e6, neck_bore_vol, ves_cyl_h, z_nt,
+    % ((ves_cavity_actual_volume - floor_part.Volume) / 1.0e6,
+       ves_cavity_actual_volume / 1.0e6, neck_bore_vol, z_v1 - z_v0, z_nt,
        zc + CORK_HEAD_H + CORK_HANDLE_H + CORK_HANDLE_R,
        2 * JAC_R_OUT, NECK_LENGTH,
        2 * NECK_BORE_R, 2 * NECK_OUT_R_IN,
